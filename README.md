@@ -1,7 +1,8 @@
 # Lunabotics OAK-D Pro + RTAB-Map
 
 Mapping stack for an OAK-D Pro with RTAB-Map, Nav2, AprilTag and Foxglove on ROS 2 Humble.
-
+## Note
+After cloning, you should just be able to run `/mapping.sh` as long as foxglove is installed (open foxglove on connection 8765)
 ## Install
 
 Requires Ubuntu 22.04 with ROS 2 Humble and the Ubuntu Desktop terminal (`gnome-terminal`).
