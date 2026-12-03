@@ -1,0 +1,400 @@
+{
+  "configById": {
+    "DiagnosticStatusPanel!2pvghdo": {
+      "topicToRender": "/diagnostics",
+      "foxglovePanelTitle": "Coordinates"
+    },
+    "Plot!4k16u00": {
+      "foxglovePanelTitle": "Velocity",
+      "showLegend": false,
+      "paths": [
+        {
+          "timestampMethod": "receiveTime",
+          "value": "/oak/imu/data.linear_acceleration.x",
+          "enabled": true,
+          "color": "#4e98e2",
+          "id": "c2ce5169-323a-4ba2-88dc-fefe8e78d850"
+        }
+      ]
+    },
+    "Plot!4k3zk9e": {
+      "foxglovePanelTitle": "Acceleration",
+      "showLegend": false
+    },
+    "Plot!1mzx8i0": {
+      "foxglovePanelTitle": "Rotation",
+      "showLegend": false,
+      "paths": [
+        {
+          "timestampMethod": "receiveTime",
+          "value": "/oak/imu/data.orientation.x",
+          "enabled": true,
+          "color": "#4e98e2",
+          "id": "c5452e12-be2d-4ca6-b5ba-8ced31ec0781"
+        }
+      ]
+    },
+    "Image!30txn55": {
+      "cameraState": {
+        "distance": 20,
+        "perspective": true,
+        "phi": 60,
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "thetaOffset": 45,
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-pose",
+      "scene": {},
+      "transforms": {},
+      "topics": {
+        "/cloud_map": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo"
+        }
+      },
+      "layers": {},
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {
+        "imageTopic": "/oak/rgb/image_raw",
+        "calibrationTopic": "/oak/rgb/camera_info"
+      },
+      "synchronize": false
+    },
+    "Button.Button!359ie8f": {
+      "foxglovePanelTitle": "Manual Control",
+      "outputMode": "publisher",
+      "name": "/button",
+      "buttonMode": "toggle",
+      "activeColor": "#10B981",
+      "inactiveColor": "#EF4444",
+      "activeText": "Manual",
+      "inactiveText": "Automatic"
+    },
+    "Teleop!4d5x9yg": {
+      "publishRate": 1,
+      "upButton": {
+        "field": "linear-x",
+        "value": 1
+      },
+      "downButton": {
+        "field": "linear-x",
+        "value": -1
+      },
+      "leftButton": {
+        "field": "angular-z",
+        "value": 1
+      },
+      "rightButton": {
+        "field": "angular-z",
+        "value": -1
+      },
+      "autoSendStopOnRelease": false,
+      "stopButton": {
+        "field": "linear-x",
+        "value": 0
+      }
+    },
+    "3D!2ltw2l8": {
+      "cameraState": {
+        "perspective": true,
+        "distance": 8,
+        "phi": 50,
+        "thetaOffset": -90,
+        "targetOffset": [
+          0,
+          0,
+          0
+        ],
+        "target": [
+          0,
+          0,
+          0
+        ],
+        "targetOrientation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "fovy": 45,
+        "near": 0.5,
+        "far": 5000
+      },
+      "followMode": "follow-none",
+      "scene": {},
+      "transforms": {},
+      "topics": {
+        "/viz/cloud_map": {
+          "visible": true,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo",
+          "pointSize": 3,
+          "pointShape": "square",
+          "stixelsEnabled": false,
+          "decayTime": 0
+        },
+        "/cloud_map": {
+          "visible": false,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo",
+          "pointSize": 3,
+          "pointShape": "square",
+          "stixelsEnabled": false,
+          "decayTime": 0
+        },
+        "/cloud_ground": {
+          "visible": false,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo",
+          "pointSize": 3,
+          "pointShape": "square",
+          "stixelsEnabled": false,
+          "decayTime": 0
+        },
+        "/cloud_obstacles": {
+          "visible": false,
+          "colorField": "rgb",
+          "colorMode": "rgb",
+          "colorMap": "turbo",
+          "pointSize": 3,
+          "pointShape": "square",
+          "stixelsEnabled": false,
+          "decayTime": 0
+        },
+        "/grid_prob_map": {
+          "visible": false
+        },
+        "/map": {
+          "visible": false
+        },
+        "/octomap_grid": {
+          "visible": false
+        },
+        "/global_path": {
+          "visible": false
+        },
+        "/mapPath": {
+          "visible": true,
+          "lineWidth": 0.03,
+          "gradient": [
+            "#00ff00",
+            "#00ff00"
+          ]
+        },
+        "/apriltag/markers": {
+          "visible": true
+        },
+        "/tag_nav/goal": {
+          "visible": true,
+          "type": "arrow",
+          "arrowScale": [
+            0.5,
+            0.1,
+            0.1
+          ],
+          "color": "#ff00ffff"
+        },
+        "/plan": {
+          "visible": true
+        }
+      },
+      "layers": {
+        "grid": {
+          "visible": true,
+          "drawBehind": false,
+          "label": "Grid",
+          "instanceId": "bdd2f959-312a-4d74-b96c-5ac4910dd459",
+          "layerId": "foxglove.Grid",
+          "size": 10,
+          "divisions": 10,
+          "lineWidth": 1,
+          "color": "#248eff",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "publish": {
+        "type": "point",
+        "poseTopic": "/move_base_simple/goal",
+        "pointTopic": "/clicked_point",
+        "poseEstimateTopic": "/initialpose",
+        "poseEstimateXDeviation": 0.5,
+        "poseEstimateYDeviation": 0.5,
+        "poseEstimateThetaDeviation": 0.26179939
+      },
+      "imageMode": {},
+      "foxglovePanelTitle": "Pointcloud",
+      "synchronize": false,
+      "followTf": "map"
+    },
+    "Gauge!1aubh00": {
+      "path": "",
+      "style": "dial",
+      "minValue": 0,
+      "maxValue": 1,
+      "colorMap": "red-yellow-green",
+      "colorMode": "colormap",
+      "gradient": [
+        "#0000ff",
+        "#ff00ff"
+      ],
+      "reverse": false,
+      "reverseDirection": false,
+      "foxglovePanelTitle": "Power Distribution Level",
+      "tickInterval": 0.1,
+      "showTicks": false
+    },
+    "Publish!1mcw0ce": {
+      "foxglovePanelTitle": "Motor Feedback"
+    },
+    "Gauge!k43cf": {
+      "path": "",
+      "style": "bar",
+      "minValue": 0,
+      "maxValue": 1,
+      "colorMap": "red-yellow-green",
+      "colorMode": "colormap",
+      "gradient": [
+        "#0000ff",
+        "#ff00ff"
+      ],
+      "reverse": false,
+      "reverseDirection": false,
+      "foxglovePanelTitle": "Battery Level",
+      "tickInterval": 0.1,
+      "showTicks": false
+    },
+    "RosOut!shwiu7": {
+      "minLogLevel": 1,
+      "preload": true,
+      "searchTerms": [],
+      "nameFilter": {},
+      "fontSize": 11,
+      "foxglovePanelTitle": "Console Log",
+      "showLevel": true,
+      "showDate": true,
+      "showTime": true,
+      "showTimezone": true,
+      "showName": true,
+      "showSourceLocation": false
+    },
+    "RosOut!tagnav1": {
+      "topicToRender": "/tag_nav/log",
+      "minLogLevel": 1,
+      "searchTerms": [],
+      "nameFilter": {},
+      "fontSize": 11,
+      "foxglovePanelTitle": "Tag Navigation",
+      "showLevel": true,
+      "showDate": false,
+      "showTime": true,
+      "showTimezone": false,
+      "showName": false,
+      "showSourceLocation": false
+    }
+  },
+  "layout": {
+    "first": {
+      "first": {
+        "first": {
+          "first": {
+            "first": "DiagnosticStatusPanel!2pvghdo",
+            "second": "Plot!4k16u00",
+            "direction": "column",
+            "splitPercentage": 42.10526315789474
+          },
+          "second": {
+            "first": "Plot!4k3zk9e",
+            "second": "Plot!1mzx8i0",
+            "direction": "column",
+            "splitPercentage": 46.68268204142644
+          },
+          "direction": "column",
+          "splitPercentage": 38.73461499338826
+        },
+        "second": {
+          "first": "Image!30txn55",
+          "second": {
+            "first": "Button.Button!359ie8f",
+            "second": "Teleop!4d5x9yg",
+            "direction": "row"
+          },
+          "direction": "column",
+          "splitPercentage": 71.42857142857142
+        },
+        "direction": "row",
+        "splitPercentage": 31.175836030204962
+      },
+      "second": {
+        "first": "3D!2ltw2l8",
+        "second": {
+          "first": {
+            "first": "Gauge!1aubh00",
+            "second": "Publish!1mcw0ce",
+            "direction": "row"
+          },
+          "second": "Gauge!k43cf",
+          "direction": "column",
+          "splitPercentage": 67.90110184149917
+        },
+        "direction": "column",
+        "splitPercentage": 49.31339639914556
+      },
+      "direction": "row",
+      "splitPercentage": 38.35227272727273
+    },
+    "second": {
+      "first": "RosOut!shwiu7",
+      "second": "RosOut!tagnav1",
+      "direction": "row",
+      "splitPercentage": 50
+    },
+    "direction": "column",
+    "splitPercentage": 82.02624351541044
+  },
+  "globalVariables": {
+    "globalVariable": 9
+  },
+  "playbackConfig": {
+    "speed": 1
+  },
+  "userNodes": {}
+}

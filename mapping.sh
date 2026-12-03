@@ -16,6 +16,9 @@ if [ "$LOCALIZE" = "true" ] && [ ! -f "$DB" ]; then echo "No saved map at $DB"; 
 # The map's floor (z=0, where the occupancy grid is drawn) is base_link's starting height, so
 # CAM_Z=0.3048 puts the grid 1 ft below the camera. On the rover set CAM_Z to the real camera height.
 CAM_X=${CAM_X:-0.0}; CAM_Y=${CAM_Y:-0.0}; CAM_Z=${CAM_Z:-0.3048}; CAM_PITCH=${CAM_PITCH:-0.0}
+# AprilTag (36h11) edge length in meters: the black square only, not the white border.
+# Must match the printed tags: tag distances (and RTAB-Map's landmark constraints) scale with it.
+TAG_SIZE=${TAG_SIZE:-0.15}
 
 # All processes open as tabs in ONE terminal window (gnome-terminal is called once at the end).
 # tab "Title" "command": the tab stays open (exec bash) after the command exits.
@@ -30,7 +33,7 @@ powerprofilesctl set performance 2>/dev/null
 # Stop any stack left over from a previous run (closing the terminal window doesn't kill it).
 # Two copies at once fight over the camera, TF and rtabmap.db and scramble the map.
 # SIGINT first so RTAB-Map saves its database cleanly.
-STACK='rtabmap_fast.launch.py|navigation_launch.py|rtabmap_slam/rtabmap|rtabmap_viz/rtabmap_viz|rtabmap_odom/rgbd_odometry|imu_filter_madgwick_node|oak_container|apriltag_node|foxglove_bridge|navgoal_apriltag'
+STACK='rtabmap_fast.launch.py|navigation_launch.py|rtabmap_slam/rtabmap|rtabmap_viz/rtabmap_viz|rtabmap_odom/rgbd_odometry|imu_filter_madgwick_node|oak_container|apriltag_node|apriltag_labels|foxglove_bridge|navgoal_apriltag|TagNavigator'
 if pgrep -f "$STACK" >/dev/null; then
   echo "Stopping previous mapping stack..."
   pkill -INT -f "$STACK"
@@ -55,17 +58,23 @@ tab "RTAB-Map" "ros2 launch ~/rtabmap_fast.launch.py viz:=$VIZ fresh_map:=$FRESH
 # 2. Nav2 Bringup, once RTAB-Map is publishing /map
 tab "Nav2" "$WAIT_MAP; ros2 launch nav2_bringup navigation_launch.py use_sim_time:=false"
 
-# 3. AprilTag Node
-tab "AprilTag" "ros2 run apriltag_ros apriltag_node --ros-args -r image_rect:=/oak/rgb/image_raw -r camera_info:=/oak/rgb/camera_info"
+# 3. AprilTag Node. Detections go to /apriltag/detections, which RTAB-Map subscribes to: each tag
+# becomes a map landmark (drawn and labeled in rtabmap_viz, and used to correct the map on revisits).
+tab "AprilTag" "ros2 run apriltag_ros apriltag_node --ros-args -r image_rect:=/oak/rgb/image_raw -r camera_info:=/oak/rgb/camera_info -r detections:=/apriltag/detections -p family:=36h11 -p size:=$TAG_SIZE"
+
+# 3b. Tag labels for Foxglove: /apriltag/markers (3D panel) + tag positions in the Log panel
+tab "Tag labels" "python3 ~/apriltag_labels.py $TAG_SIZE"
 
 # 4. Foxglove Bridge
 tab "Foxglove" "ros2 launch foxglove_bridge foxglove_bridge_launch.xml"
 
-# 5. Apriltag Navigation Python Script, once Nav2 accepts goals (skipped if the script is missing)
-if [ -f ~/navgoal_apriltag.py ]; then
-  tab "Tag nav" "$WAIT_NAV; while true; do python3 ~/navgoal_apriltag.py 6; echo 'Scan complete. Press Enter to scan for Tag 6 again, or Ctrl+C to quit.'; read; done"
-else
-  echo "Note: ~/navgoal_apriltag.py not found, skipping Tag nav tab"
+# 5. AprilTag navigation, once Nav2 accepts goals: sends a Nav2 goal to each tag the camera sees
+# (stops 0.8 m short, each tag once). TAG_ID=6 -> only tag 6. TAG_NAV=false -> don't start it.
+# Its log is on /tag_nav/log (own Foxglove Log panel) and the goal on /tag_nav/goal (3D panel).
+TAG_NAV=${TAG_NAV:-true}
+TAG_ID=${TAG_ID:-}
+if [ "$TAG_NAV" = "true" ] && [ -f ~/TagNavigator.py ]; then
+  tab "Tag nav" "$WAIT_NAV; python3 ~/TagNavigator.py $TAG_ID"
 fi
 
 # Additional Commands

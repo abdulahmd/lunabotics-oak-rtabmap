@@ -124,6 +124,11 @@ def launch_setup(context, *args, **kwargs):
         "Grid/MaxGroundAngle": "25",
         # Ignore tiny obstacle blobs (stereo speckle) so the 2D grid isn't peppered
         "Grid/MinClusterSize": "20",
+        # AprilTag landmarks (from /apriltag/detections, see mapping.sh). Trust tag position to
+        # ~5 cm (variance 0.0025 m^2); ignore tag orientation (9999): from a small tag in a
+        # 640x360 image it is noisy and can flip, which would twist the map.
+        "landmark_linear_variance": 0.0025,
+        "landmark_angular_variance": 9999.0,
     })
 
     if LaunchConfiguration("localization").perform(context) == "true":
@@ -194,6 +199,36 @@ def launch_setup(context, *args, **kwargs):
         ),
     ]
 
+    if LaunchConfiguration("foxglove_cloud").perform(context) == "true":
+        # Display-only map cloud for Foxglove: /viz/cloud_map. RTAB-Map's own /cloud_map is built
+        # for Nav2 (5 cm cells, cut at 1 m height); this one is rebuilt from the saved camera
+        # frames with settings close to rtabmap_viz's 3D view (3 cm voxels, 3.5 m range, no
+        # height cut, same noise filter). It doesn't change the map or /map that Nav2 uses.
+        # Namespaced to /viz so its outputs don't collide with rtabmap's /map, /cloud_map, etc.
+        actions.append(
+            Node(
+                package="rtabmap_util",
+                executable="map_assembler",
+                name="map_assembler",
+                namespace="viz",
+                output="screen",
+                parameters=[{
+                    "regenerate_local_grids": True,
+                    "Grid/Sensor": "1",
+                    "Grid/3D": "true",
+                    "Grid/RayTracing": "false",
+                    "Grid/RangeMin": "0.2",
+                    "Grid/RangeMax": "3.5",
+                    "Grid/DepthDecimation": "4",
+                    "Grid/CellSize": "0.03",
+                    "Grid/MaxObstacleHeight": "0",   # 0 = no height cut (walls drawn full height)
+                    "Grid/NoiseFilteringRadius": "0.1",
+                    "Grid/NoiseFilteringMinNeighbors": "5",
+                }],
+                remappings=[("mapData", "/mapData")],
+            )
+        )
+
     if use_imu:
         # OAK-D Pro IMU only gives raw accel/gyro; Madgwick adds the orientation RTAB-Map needs.
         actions.append(
@@ -219,6 +254,8 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument("use_imu", default_value="true"),
         DeclareLaunchArgument("viz", default_value="true"),
+        # true = also publish /viz/cloud_map, a denser rtabmap_viz-like map cloud for Foxglove
+        DeclareLaunchArgument("foxglove_cloud", default_value="true"),
         DeclareLaunchArgument("fresh_map", default_value="false"),
         # true = localize on the saved map in database_path (never deleted, never extended)
         DeclareLaunchArgument("localization", default_value="false"),

@@ -23,7 +23,29 @@ MAP=arena ~/mapping.sh                         # build ~/maps/arena.db (wipes th
 MAP=arena FRESH=false ~/mapping.sh             # keep adding to ~/maps/arena.db
 MAP=arena LOCALIZE=true ~/mapping.sh           # drive on a saved map without changing it
 VIZ=false ~/mapping.sh                         # no rtabmap_viz GUI
+TAG_SIZE=0.15 ~/mapping.sh                     # AprilTag black-square edge in meters (measure your print)
+TAG_NAV=false ~/mapping.sh                     # don't start TagNavigator.py
+TAG_ID=6 ~/mapping.sh                          # TagNavigator only drives to tag 6
 ```
+
+## Foxglove
+
+`install.sh` installs the Foxglove desktop app (`FOXGLOVE=false ./install.sh` skips it) and the
+Button panel extension the layout uses. After `~/mapping.sh` is running:
+
+1. Open Foxglove, **Open connection** -> **Foxglove WebSocket** -> `ws://localhost:8765`.
+   From another computer on the same network, use `ws://<robot-ip>:8765`.
+2. **Layouts** -> **Import from file** -> `foxglove/map_view_layout.json` in this repo.
+
+Topics the layout shows:
+
+| Topic | What |
+|---|---|
+| `/viz/cloud_map` | Colored map cloud for the 3D panel (display only, `foxglove_cloud:=false` turns it off) |
+| `/mapPath` | Camera path |
+| `/apriltag/markers` | Tag squares + "Tag N" labels (from `apriltag_labels.py`) |
+| `/tag_nav/goal`, `/tag_nav/log` | TagNavigator's current goal and its log panel |
+| `/oak/rgb/image_raw` | Camera image |
 
 `mapping.sh` stops any mapping stack already running, including Nav2 and any ROS component container.
 
@@ -36,8 +58,10 @@ VIZ=false ~/mapping.sh                         # no rtabmap_viz GUI
 | `oak_fast.yaml` | Camera settings |
 | `fastdds_shm.xml` | Sends images over shared memory to avoid dropped frames |
 | `rtabmapGUI.ini` | rtabmap_viz view settings (`__HOME__` is filled in on install) |
-
-Not included: `navgoal_apriltag.py`. `mapping.sh` skips the Tag nav tab if `~/navgoal_apriltag.py` is missing.
+| `apriltag_labels.py` | Tag markers + labels for Foxglove, tag positions in the Log panel |
+| `TagNavigator.py` | Sends a Nav2 goal 0.8 m short of each AprilTag seen |
+| `foxglove/map_view_layout.json` | Foxglove layout to import |
+| `foxglove/extensions/` | Foxglove Button panel extension (Apache-2.0, Kamath Robotics), copied to `~/.foxglove-studio/extensions` |
 
 ## Reference results
 
