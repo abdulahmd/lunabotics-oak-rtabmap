@@ -62,7 +62,7 @@ Topics the layout shows:
 | File | Purpose |
 |---|---|
 | `mapping.sh` | Starts everything as tabs in one terminal window |
-| `rtabmap_fast.launch.py` | Camera, IMU filter, odometry and SLAM nodes, with RTAB-Map parameters |
+| `rtabmap_fast.launch.py` | Camera, IMU filter, odometry and SLAM nodes, with RTAB-Map parameters (explained in [`docs/rtabmap-parameters.md`](docs/rtabmap-parameters.md)) |
 | `oak_fast.yaml` | Camera settings |
 | `fastdds_shm.xml` | Sends images over shared memory to avoid dropped frames |
 | `rtabmapGUI.ini` | rtabmap_viz view settings (`__HOME__` is filled in on install) |
