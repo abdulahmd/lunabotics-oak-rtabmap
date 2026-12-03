@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Options (e.g. VIZ=false FRESH=true ./mapping.sh)
-VIZ=${VIZ:-true}        # rtabmap_viz GUI; set false on the rover to save CPU (use Foxglove instead)
+# Options (e.g. VIZ=true FRESH=false ./mapping.sh)
+VIZ=${VIZ:-false}       # rtabmap_viz GUI; off by default (Foxglove shows the map). VIZ=true to open it
 FRESH=${FRESH:-true}   # true = delete ~/.ros/rtabmap.db and start a new map
 HANDHELD=${HANDHELD:-true}  # true = camera held in hand (full 3D map); false = bolted on rover (flat 2D map)
 if [ "$HANDHELD" = "true" ]; then FORCE_3DOF=false; else FORCE_3DOF=true; fi
@@ -59,7 +59,7 @@ tab "RTAB-Map" "ros2 launch ~/rtabmap_fast.launch.py viz:=$VIZ fresh_map:=$FRESH
 tab "Nav2" "$WAIT_MAP; ros2 launch nav2_bringup navigation_launch.py use_sim_time:=false"
 
 # 3. AprilTag Node. Detections go to /apriltag/detections, which RTAB-Map subscribes to: each tag
-# becomes a map landmark (drawn and labeled in rtabmap_viz, and used to correct the map on revisits).
+# becomes a map landmark (drawn in Foxglove via /apriltag/markers, and used to correct the map on revisits).
 tab "AprilTag" "ros2 run apriltag_ros apriltag_node --ros-args -r image_rect:=/oak/rgb/image_raw -r camera_info:=/oak/rgb/camera_info -r detections:=/apriltag/detections -p family:=36h11 -p size:=$TAG_SIZE"
 
 # 3b. Tag labels for Foxglove: /apriltag/markers (3D panel) + tag positions in the Log panel

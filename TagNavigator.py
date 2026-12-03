@@ -51,6 +51,8 @@ class TagNavigator(Node):
         self.current_tag = None                         # Tag ID currently being navigated to
         self.visited = set()                            # Tags already reached (not navigated to again)
         self.failed_at = {}                             # tag ID -> time its navigation last failed
+        self.tf_missing = {}                            # tag ID -> time its TF was first found missing
+        self.tf_grace = 1.0                             # seconds a tag's TF may lag its detection before warning
 
         # Set up the TF2 buffer and listener to get transforms
         self.tf_buffer = Buffer()
@@ -119,6 +121,8 @@ class TagNavigator(Node):
         now = self.get_clock().now().nanoseconds / 1e9
         for tag_id in ids:
             if tag_id in self.visited:
+                self.log_throttled(Log.INFO, f'seen{tag_id}',
+                                   f'Tag {tag_id} already visited, skipping', period=10.0)
                 continue
             if now - self.failed_at.get(tag_id, -1e9) < self.retry_delay:
                 continue
@@ -150,8 +154,13 @@ class TagNavigator(Node):
 
         # Print warning if TF2 fails to retrieve transform and position info
         except TransformException as exc:
-            self.log_throttled(Log.WARN, 'tf', f'Waiting for TF: {exc}')
+            # A tag's first detection can arrive just before apriltag_node's TF for it does
+            # (the next detection then works): only warn if it's still missing a second later.
+            now = self.get_clock().now().nanoseconds / 1e9
+            if now - self.tf_missing.setdefault(tag_id, now) > self.tf_grace:
+                self.log_throttled(Log.WARN, 'tf', f'Waiting for TF: {exc}')
             return False
+        self.tf_missing.pop(tag_id, None)
 
         # Prevent navigation towards old AprilTag positions
         tag_stamp = Time.from_msg(tag_tf.header.stamp)      # convert ROS timestamp into Python ROS2 Time obj and store in tag_stamp
@@ -284,10 +293,12 @@ class TagNavigator(Node):
         self.visited.add(tag_id)
         self.busy = False
         self.current_tag = None
+        self.log(Log.INFO, f'Tag {tag_id} visited. Visited tags: {sorted(self.visited)}')
         if self.target_id is not None:
+            self.log(Log.INFO, f'Target tag {tag_id} visited. Tag navigation done.')
             self.finished = True
         else:
-            self.log(Log.INFO, f'Visited tags: {sorted(self.visited)}. Scanning for new tags...')
+            self.log(Log.INFO, 'Scanning for new tags...')
 
     # Navigation failed: try this tag again after retry_delay if it's still seen
     def tag_failed(self):
@@ -317,9 +328,9 @@ def main():
     node = TagNavigator(tag_id)
 
     try:
-        while rclpy.ok() and not node.finished:
-            # Processes at most one ready callback and wait no longer than 0.1s if nothing is ready
-            rclpy.spin_once(node, timeout_sec=0.1)
+        # Keep spinning after the target tag is done (detections are ignored then), so /tag_nav/log
+        # keeps its latched history and a Foxglove that connects later still sees "visited".
+        rclpy.spin(node)
     except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:

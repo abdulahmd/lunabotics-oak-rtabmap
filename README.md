@@ -16,13 +16,20 @@ copies in `~/`, copy those changes back here too.
 
 ## Run
 
+Always start the stack with `~/mapping.sh`, the copy `install.sh` puts in your home folder. It
+runs the installed copies in `~/` (`TagNavigator.py`, `apriltag_labels.py`,
+`rtabmap_fast.launch.py`, ...). Running `./mapping.sh` from this repo also uses those `~/` copies,
+so edits made here only take effect after you rerun `./install.sh` and then `~/mapping.sh`.
+Running `mapping.sh` stops any stack that is already running, so it also restarts the stack
+after an update.
+
 ```bash
 ~/mapping.sh                                   # handheld test, new map
 HANDHELD=false CAM_Z=<height_m> ~/mapping.sh   # camera mounted on the rover
 MAP=arena ~/mapping.sh                         # build ~/maps/arena.db (wipes that map first)
 MAP=arena FRESH=false ~/mapping.sh             # keep adding to ~/maps/arena.db
 MAP=arena LOCALIZE=true ~/mapping.sh           # drive on a saved map without changing it
-VIZ=false ~/mapping.sh                         # no rtabmap_viz GUI
+VIZ=true ~/mapping.sh                          # also open the rtabmap_viz GUI (off by default)
 TAG_SIZE=0.15 ~/mapping.sh                     # AprilTag black-square edge in meters (measure your print)
 TAG_NAV=false ~/mapping.sh                     # don't start TagNavigator.py
 TAG_ID=6 ~/mapping.sh                          # TagNavigator only drives to tag 6

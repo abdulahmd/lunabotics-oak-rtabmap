@@ -28,6 +28,7 @@ from visualization_msgs.msg import Marker, MarkerArray
 
 MAP_FRAME = "map"
 FIXED_FRAME = "odom"   # markers live here so loop-closure corrections move them with the map
+TF_GRACE = 1.0         # seconds a tag's TF may lag its first detection before warning
 MOVE_LOG_M = 0.20      # log again if a tag's estimate moves more than this
 SMOOTHING = 0.2        # weight of each new sighting in the running position average
 MIN_MARGIN = 20.0      # ignore weak detections (decision_margin below this)
@@ -39,6 +40,7 @@ class TagLabels(Node):
         self.tag_size = tag_size
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
+        self.tf_missing = {}  # tag frame -> time its TF was first found missing
         self.tags = {}  # id -> dict(t=[x,y,z] in odom, q=(x,y,z,w), logged=[x,y,z], n=sightings)
         self.create_subscription(AprilTagDetectionArray, "/apriltag/detections", self.on_detections, 10)
         self.pub = self.create_publisher(MarkerArray, "/apriltag/markers", 10)
@@ -71,8 +73,13 @@ class TagLabels(Node):
             try:
                 tf = self.lookup(FIXED_FRAME, frame, stamp)
             except TransformException as e:
-                self.get_logger().warn(f"No TF for {frame}: {e}", throttle_duration_sec=5.0)
+                # A tag's first detection can arrive just before apriltag_node's TF for it does:
+                # only warn if the TF is still missing a second later.
+                now = self.get_clock().now().nanoseconds / 1e9
+                if now - self.tf_missing.setdefault(frame, now) > TF_GRACE:
+                    self.get_logger().warn(f"No TF for {frame}: {e}", throttle_duration_sec=5.0)
                 continue
+            self.tf_missing.pop(frame, None)
             p, r = tf.transform.translation, tf.transform.rotation
             xyz, q = [p.x, p.y, p.z], (r.x, r.y, r.z, r.w)
             tag = self.tags.get(det.id)
